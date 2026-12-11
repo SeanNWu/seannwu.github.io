@@ -267,6 +267,38 @@ h1 {
 }
 
 /* ========== Publications ========== */
+.pub-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: -8px 0 18px;
+}
+.pub-head .legend { margin: 0; }
+.pub-filter { display: inline-flex; gap: 6px; }
+.pf-btn {
+  padding: 4px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pf-btn:hover { color: var(--link); border-color: var(--link); }
+.pf-btn.active {
+  color: var(--link);
+  background: var(--link-tint);
+  border-color: transparent;
+}
+#publications.filter-first .pub:not(.featured) { display: none; }
+.cat[hidden] { display: none; }
+
 .legend {
   font-size: 12.5px;
   color: var(--ink-muted);
@@ -662,7 +694,13 @@ footer a { color: var(--ink-muted); }
 
   <!-- ============ Publications ============ -->
   <div class="tab-pane" id="publications">
-    <p class="legend">★ selected work &nbsp;·&nbsp; * equal contribution</p>
+    <div class="pub-head">
+      <p class="legend">★ first author, including co-first &nbsp;·&nbsp; * equal contribution</p>
+      <div class="pub-filter" role="group" aria-label="Filter publications">
+        <button type="button" class="pf-btn active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="pf-btn" data-filter="first" aria-pressed="false">First author</button>
+      </div>
+    </div>
 
     <!-- AI for Science -->
     <h3 class="cat">AI for Science <span class="count">5 papers</span></h3>
@@ -823,7 +861,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="ICLR.png" alt="Geometric Uncertainty" />
       </div>
@@ -851,7 +889,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="NPJ.png" alt="Self-Improving Clinical Reasoning" />
       </div>
@@ -896,7 +934,7 @@ footer a { color: var(--ink-muted); }
     <!-- Neurovascular -->
     <h3 class="cat">Neurovascular 3D Reconstruction <span class="count">2 papers</span></h3>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="fourier.png" alt="Fourier Feature Network" />
       </div>
@@ -910,7 +948,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="Celebral.png" alt="3D Cerebral" />
       </div>
@@ -955,7 +993,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="vae.png" alt="MAE Denoising" />
       </div>
@@ -983,7 +1021,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="2.png" alt="Auxiliary domain learning" />
       </div>
@@ -1029,7 +1067,7 @@ footer a { color: var(--ink-muted); }
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub featured">
       <div class="pub-thumb">
         <img src="6.png" alt="Plant xylem" />
       </div>
@@ -1138,6 +1176,29 @@ footer a { color: var(--ink-muted); }
     const btn = document.querySelector('.tab-btn[data-tab="' + hash + '"]');
     if (btn) btn.click();
   }
+
+  // Publications: first-author filter (counts are computed, never hand-maintained)
+  const pubPane = document.getElementById('publications');
+  const pfBtns = pubPane.querySelectorAll('.pf-btn');
+  function applyPubFilter(mode) {
+    pubPane.classList.toggle('filter-first', mode === 'first');
+    pubPane.querySelectorAll('h3.cat').forEach(cat => {
+      let n = 0;
+      for (let el = cat.nextElementSibling; el && el.tagName !== 'H3'; el = el.nextElementSibling) {
+        if (!el.classList.contains('pub')) continue;
+        if (mode !== 'first' || el.classList.contains('featured')) n++;
+      }
+      cat.querySelector('.count').textContent = n + (n === 1 ? ' paper' : ' papers');
+      cat.hidden = n === 0;
+    });
+    pfBtns.forEach(b => {
+      const on = b.dataset.filter === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  pfBtns.forEach(b => b.addEventListener('click', () => applyPubFilter(b.dataset.filter)));
+  applyPubFilter('all');
 
   // News show more
   const newsBtn = document.getElementById('newsToggle');
